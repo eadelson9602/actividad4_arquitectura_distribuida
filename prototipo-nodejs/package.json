@@ -1,0 +1,10 @@
+{
+  "name": "cola-tareas-distribuida",
+  "version": "1.0.0",
+  "description": "Prototipo: sistema de cola de tareas distribuida (Mediator, Proxy, Observer)",
+  "main": "main.js",
+  "scripts": {
+    "start": "node main.js",
+    "run": "node main.js"
+  }
+}

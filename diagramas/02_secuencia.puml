@@ -1,0 +1,38 @@
+@startuml Diagrama de Secuencia - Flujo de una tarea (nodos e hilos)
+!theme plain
+skinparam sequenceMessageAlign center
+skinparam defaultFontSize 11
+
+actor "Usuario" as U
+participant "Productor\n(hilo principal)" as P
+participant "Proxy/Broker" as B
+participant "Cola" as Q
+participant "Worker\n(hilo worker)" as W
+
+U -> P : solicita enviar tarea
+activate P
+P -> B : enviar(tarea)
+activate B
+B -> Q : encolar(tarea)
+activate Q
+Q --> B : ok
+deactivate Q
+B --> P : confirmación
+deactivate B
+P --> U : tarea aceptada
+deactivate P
+
+note over Q, W : Observer: Worker suscrito a "nueva tarea"
+Q -> W : notificar(nueva tarea)
+activate W
+W -> B : solicitarTarea()
+B -> Q : desencolar()
+Q --> B : tarea
+B --> W : tarea asignada
+W -> W : procesar (hilo worker)
+W -> B : resultado listo
+B -> Q : marcar completada
+W --> Q : fin
+deactivate W
+
+@enduml

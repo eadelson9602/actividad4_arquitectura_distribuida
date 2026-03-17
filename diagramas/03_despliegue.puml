@@ -1,0 +1,58 @@
+@startuml Diagrama de Despliegue - Distribución física y lógica
+!theme plain
+skinparam nodeStyle rectangle
+skinparam defaultFontSize 11
+skinparam nodesep 80
+skinparam ranksep 60
+
+' Servidor a la derecha; clientes a la izquierda en columna para que las flechas no se crucen
+left to right direction
+
+node "Servidor\n(nodo central)" as ServerNode {
+  component "Proxy / API" as API
+  artifact "Broker" as Broker
+  artifact "Cola de tareas" as Cola
+  API --> Broker
+  Broker --> Cola
+}
+
+node "Cliente 1\n(Productor)" as Node1 {
+  artifact "Aplicación Productor" as Prod1
+  component "Hilo principal" as H1
+  Prod1 --> H1
+}
+
+node "Cliente 2\n(Worker)" as Node2 {
+  artifact "Aplicación Worker" as Work1
+  component "Hilos workers" as H2
+  Work1 --> H2
+}
+
+node "Cliente 3\n(Worker)" as Node3 {
+  artifact "Aplicación Worker" as Work2
+  component "Hilos workers" as H3
+  Work2 --> H3
+}
+
+' Clientes en fila horizontal para que las 3 flechas vayan en paralelo y no crucen etiquetas
+Node1 -[hidden]right- Node2
+Node2 -[hidden]right- Node3
+Node3 -[hidden]right- ServerNode
+
+' Conexiones de red: sin etiqueta en la flecha para que la línea no pase por encima del texto
+Prod1 -right-> API
+Work1 -right-> API
+Work2 -right-> API
+
+note right of ServerNode
+  En simulación: localhost
+  En producción: IP/puerto
+  o múltiples instancias
+end note
+
+legend right
+  |= Conexiones cliente–servidor |
+  | **TCP (red)** |
+endlegend
+
+@enduml

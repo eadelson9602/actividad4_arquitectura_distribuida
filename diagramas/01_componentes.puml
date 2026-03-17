@@ -1,0 +1,44 @@
+@startuml Diagrama de Componentes - Sistema de Cola de Tareas Distribuida
+!theme plain
+skinparam componentStyle rectangle
+skinparam defaultFontSize 11
+
+package "Nodos Cliente" {
+  [Productor] as Productor
+  [Worker] as Worker
+}
+
+package "Broker (Mediator)" {
+  component "Proxy de Acceso" as Proxy {
+    [IClienteBroker]
+  }
+  component "Mediator / Broker" as Broker {
+    [Cola de Tareas]
+    [Asignador]
+  }
+}
+
+interface "IEnviarTarea" as IEnviar
+interface "IConsumirTarea" as IConsumir
+interface "INotificar" as INotif
+
+Productor --> IEnviar : usa
+Proxy --> IEnviar : implementa
+Broker --> Proxy : delega
+Proxy --> IConsumir : implementa
+Worker --> IConsumir : usa
+Broker --> INotif : notifica
+Worker ..> INotif : suscrito (Observer)
+
+note right of Broker
+  Patrón Mediator: centraliza
+  la comunicación entre
+  Productores y Workers
+end note
+
+note bottom of Proxy
+  Patrón Proxy: oculta
+  detalles de red y formato
+end note
+
+@enduml
